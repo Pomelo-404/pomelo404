@@ -52,7 +52,7 @@ export default function PrivacyConsent() {
         <section className="privacy-consent" aria-labelledby="privacy-consent-title" ref={panelRef} tabIndex={-1}>
           <div>
             <h2 id="privacy-consent-title">Tu visita, tus reglas.</h2>
-            <p>El tema y tu decisión se guardan en este navegador. Sólo si aceptas activamos estadísticas de uso y rendimiento; Google Analytics se carga únicamente si está configurado. Puedes cambiar tu decisión en el footer. <Link href="/aviso-de-privacidad">Ver aviso de privacidad</Link>.</p>
+            <p>Antes de aceptar no leemos ni guardamos preferencias en el almacenamiento local. Si aceptas, podemos guardar tu tema y activar estadísticas de uso y rendimiento; Google Analytics sólo se carga si está configurado. Tu decisión se mantiene en memoria durante esta visita: al recargar volveremos a preguntarte. Puedes cambiarla en el footer. <Link href="/aviso-de-privacidad">Ver aviso de privacidad</Link>.</p>
           </div>
           <div className="privacy-consent-actions">
             <button type="button" onClick={() => choose(false)}>Rechazar analítica</button>

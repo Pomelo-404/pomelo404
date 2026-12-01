@@ -1,10 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { getConsent } from "@/lib/privacy-consent";
+import { removeThemePreference, saveThemePreference } from "@/lib/preference-storage";
 
 export type Theme = "light" | "dark";
 
-const STORAGE_KEY = "pomelo-theme";
+const STORAGE_KEY = "theme";
 const THEME_EVENT = "pomelo-theme-change";
 
 function getSystemTheme(): Theme {
@@ -43,6 +45,7 @@ function subscribe(callback: () => void) {
   };
 
   const handleStorageChange = (event: StorageEvent) => {
+    if (getConsent() !== "accepted") return;
     if (event.key !== STORAGE_KEY) {
       return;
     }
@@ -79,14 +82,14 @@ export function useTheme() {
 
     document.documentElement.dataset.theme = nextTheme;
 
-    localStorage.setItem(STORAGE_KEY, nextTheme);
+    saveThemePreference(nextTheme);
 
     window.dispatchEvent(new Event(THEME_EVENT));
   };
 
   const useSystemTheme = () => {
     delete document.documentElement.dataset.theme;
-    localStorage.removeItem(STORAGE_KEY);
+    removeThemePreference();
 
     window.dispatchEvent(new Event(THEME_EVENT));
   };

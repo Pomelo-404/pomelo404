@@ -123,7 +123,8 @@ flowchart TD
 - `data/privacy.ts`: completar responsable, domicilio y proveedor de correo antes de publicar.
 - `components/PrivacyNotice.tsx`: información simplificada antes de enviar datos.
 - `components/PrivacyConsent.tsx`: bloquea analítica hasta aceptar; rechazo y revocación.
-- `lib/privacy-consent.ts`: decisión local versionada; no contiene datos de prospectos.
+- `lib/privacy-consent.ts`: decisión sólo en memoria; nueva autorización al recargar, sin leer storage.
+- `lib/preference-storage.ts`: bloquea todo acceso al tema persistido hasta aceptar en esta visita.
 - `lib/analytics.ts`: evita eventos de Vercel anteriores al consentimiento.
 - `README-PRIVACY.md`: prácticas propuestas, activación segura de GA4 y verificación.
 

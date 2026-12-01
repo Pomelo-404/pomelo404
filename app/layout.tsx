@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import PrivacyConsent from "@/components/PrivacyConsent";
+import ThemeSync from "@/components/ThemeSync";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -146,6 +147,7 @@ export default function RootLayout({
             __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
           }}
         />
+        <ThemeSync />
         {children}
         <PrivacyConsent />
       </body>

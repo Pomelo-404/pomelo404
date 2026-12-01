@@ -3,10 +3,10 @@
  * No usar sólo la marca como sustituto de la persona física o razón social.
  */
 export const PRIVACY_SETTINGS = {
-  responsible: "[COMPLETAR: nombre completo o razón social del responsable]",
-  address: "[COMPLETAR: domicilio del responsable]",
+  responsible: "Luis Carlos Ledesma Herrera",
+  address: "Avenida México 5628 Xochimilco 16030 CDMX",
   email: "hola@pomelo404.com",
-  emailProvider: "[COMPLETAR: proveedor del correo electrónico]",
+  emailProvider: "Zoho Mail",
   updatedAt: "30 de noviembre de 2026",
   // Política propuesta: revisar y adoptar en WhatsApp, correo y sus respaldos.
   prospectRetentionMonths: 6,

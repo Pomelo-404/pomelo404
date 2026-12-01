@@ -66,29 +66,51 @@ test("todos los tipos y extras producen totales e IVA consistentes", () => {
 
 function consentEnvironment(blocked = false) {
   const store = new Map();
+  const storageCalls = [];
   let reloads = 0;
   const location = { hostname: "www.pomelo404.com", reload() { reloads += 1; } };
   const window = new EventTarget();
   window.location = location;
   const localStorage = {
-    getItem(key) { if (blocked) throw new Error("blocked"); return store.get(key) ?? null; },
-    setItem(key, value) { if (blocked) throw new Error("blocked"); store.set(key, value); },
-    removeItem(key) { store.delete(key); },
+    getItem(key) { storageCalls.push(["get", key]); if (blocked) throw new Error("blocked"); return store.get(key) ?? null; },
+    setItem(key, value) { storageCalls.push(["set", key]); if (blocked) throw new Error("blocked"); store.set(key, value); },
+    removeItem(key) { storageCalls.push(["remove", key]); store.delete(key); },
   };
   const consent = loadModule("lib/privacy-consent.ts", {}, {
     window, location, localStorage, Event,
     document: { cookie: "_ga=sample; _ga_TEST=sample" },
     process: { env: { NEXT_PUBLIC_GA_ID: "G-TEST" } },
   });
-  return { consent, store, window, reloads: () => reloads };
+  const preferences = loadModule("lib/preference-storage.ts", { "@/lib/privacy-consent": consent }, { localStorage });
+  return { consent, preferences, store, storageCalls, window, reloads: () => reloads };
 }
 
-test("sin decisión no hay permiso; rechazar persiste sin aceptar implícitamente", () => {
-  const { consent, store } = consentEnvironment();
+test("inicio y rechazo: cero accesos al almacenamiento local", () => {
+  const { consent, preferences, store, storageCalls } = consentEnvironment();
+  // Ni siquiera una aceptación de una versión anterior se lee antes de aceptar.
+  store.set(consent.CONSENT_KEY, JSON.stringify({ version: 1, analytics: true }));
+  store.set("theme", "dark");
   assert.equal(consent.getConsent(), "unset");
+  preferences.readThemePreference();
+  preferences.saveThemePreference("light");
+  preferences.removeThemePreference();
   consent.saveConsent(false);
   assert.equal(consent.getConsent(), "rejected");
-  assert.equal(JSON.parse(store.get(consent.CONSENT_KEY)).analytics, false);
+  preferences.readThemePreference();
+  preferences.saveThemePreference("dark");
+  preferences.removeThemePreference();
+  assert.equal(storageCalls.length, 0);
+  assert.equal(store.get("theme"), "dark");
+});
+
+test("tema persistente sólo tras aceptar; decisión de privacidad nunca se guarda", () => {
+  const { consent, preferences, store, storageCalls } = consentEnvironment();
+  consent.saveConsent(true);
+  assert.equal(storageCalls.length, 0);
+  preferences.saveThemePreference("dark");
+  assert.equal(preferences.readThemePreference(), "dark");
+  assert.equal(store.has(consent.CONSENT_KEY), false);
+  assert.deepEqual(storageCalls, [["set", "theme"], ["get", "theme"]]);
 });
 
 test("aceptar y revocar bloquea Google inmediatamente y retira scripts recargando", () => {
@@ -100,6 +122,11 @@ test("aceptar y revocar bloquea Google inmediatamente y retira scripts recargand
   assert.equal(env.window["ga-disable-G-TEST"], true);
   assert.equal(env.consent.getConsent(), "rejected");
   assert.equal(env.reloads(), 1);
+  const afterCleanup = env.storageCalls.length;
+  env.preferences.readThemePreference();
+  env.preferences.saveThemePreference("light");
+  env.preferences.removeThemePreference();
+  assert.equal(env.storageCalls.length, afterCleanup);
 });
 
 test("almacenamiento bloqueado: rechazar funciona en memoria sin romper la visita", () => {

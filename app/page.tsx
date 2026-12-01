@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import ArrowIcon from "@/components/ArrowIcon";
 import HeroPomelo from "@/components/HeroPomelo";
 import Iso from "@/components/Iso";
@@ -47,20 +48,6 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "light" || savedTheme === "dark") root.setAttribute("data-theme", savedTheme);
-
-    const followSystemTheme = () => {
-      root.removeAttribute("data-theme");
-      localStorage.removeItem("theme");
-    };
-    systemTheme.addEventListener("change", followSystemTheme);
-    return () => systemTheme.removeEventListener("change", followSystemTheme);
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -135,7 +122,7 @@ export default function Home() {
           <p>¿Tienes un sitio y no sabes si rehacerlo o arreglarlo? Mándanos el link y te decimos qué conviene.</p>
           <div><a className="text-link" href="#cotizador">Cotizar un rediseño <span><ArrowIcon direction="down-right" /></span></a><WhatsAppButton href={REDESIGN_WHATSAPP_URL}>Escribir por WhatsApp</WhatsAppButton></div>
         </div>
-        <p className="service-privacy-link">Antes de compartir datos, consulta nuestro <a href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
+        <p className="service-privacy-link">Antes de compartir datos, consulta nuestro <Link href="/aviso-de-privacidad">aviso de privacidad</Link>.</p>
       </section>
 
       <section id="proyectos" className="projects section-shell section-space">
@@ -165,7 +152,7 @@ export default function Home() {
         <div className="contact-copy"><p className="section-index">{SHOW_REVIEWS ? "06" : "05"} / Contacto</p><h2>¿Traes una<br /><em>buena idea?</em></h2><p>Cuéntanos qué quieres lanzar, mejorar o transformar. Si ya tienes sitio, mándanos el link para conocerlo. Respondemos en 1–2 días hábiles.</p><PrivacyNotice /><a href="mailto:hola@pomelo404.com" className="contact-email">hola@pomelo404.com <span><ArrowIcon direction="up-right" /></span></a><WhatsAppButton className="contact-whatsapp" href={CONTACT_WHATSAPP_URL}>Escribir por WhatsApp</WhatsAppButton></div>
       </section>
 
-      <footer className="site-footer section-shell"><a className="logo" href="#inicio">pomelo<span>404</span><Iso variant="pixel" size={22} /></a><p>Webs frescas, sin partes amargas.</p><div><span>© 2026 pomelo404</span><a href="/aviso-de-privacidad">Aviso de privacidad</a><PrivacyPreferencesButton /><a href="#inicio">Volver arriba <ArrowIcon direction="up" /></a></div></footer>
+      <footer className="site-footer section-shell"><a className="logo" href="#inicio">pomelo<span>404</span><Iso variant="pixel" size={22} /></a><p>Webs frescas, sin partes amargas.</p><div><span>© 2026 pomelo404</span><Link href="/aviso-de-privacidad">Aviso de privacidad</Link><PrivacyPreferencesButton /><a href="#inicio">Volver arriba <ArrowIcon direction="up" /></a></div></footer>
     </main>
   );
 }

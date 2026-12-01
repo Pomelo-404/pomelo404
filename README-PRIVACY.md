@@ -19,13 +19,18 @@
 
 - El control global es `components/PrivacyConsent.tsx`.
 - Vercel Analytics, Speed Insights y GA4 no se montan sin aceptar analítica.
-- La preferencia se guarda como `pomelo-privacy-v1` en localStorage, con fecha y
-  versión. Si no se puede guardar, sólo dura en la pestaña. No guarda campos del
-  cotizador. El registro local no sustituye un sistema auditable de consentimientos
-  si las operaciones futuras lo requieren.
+- La aceptación y el rechazo viven únicamente en memoria de la visita. No se lee
+  ni escribe localStorage o sessionStorage antes de aceptar, ni siquiera para
+  recuperar consentimientos anteriores. Una recarga o nueva pestaña pregunta de nuevo.
+- Sólo después de aceptar, `lib/preference-storage.ts` permite leer o guardar el
+  tema. Sin aceptar, el control funciona en memoria y el sistema sigue funcionando.
+  No se guardan datos del cotizador ni una decisión de privacidad persistente.
 - Aceptar y rechazar tienen la misma prominencia. El footer permite cambiar la
-  decisión. Al revocar se bloquean eventos, se intentan quitar las cookies de GA
-  del origen y se recarga para eliminar scripts ya descargados.
+  decisión. Al revocar una aceptación previa de esta visita se bloquean eventos,
+  se intentan quitar tema, preferencias antiguas y cookies de GA del origen, y se
+  recarga para eliminar scripts ya descargados. Rechazar inicialmente no accede
+  a almacenamiento ni a cookies. Datos de versiones anteriores no se leen antes
+  de aceptar; el usuario puede borrarlos desde su navegador.
 - El hosting y los servicios externos que el visitante abre pueden procesar
   solicitudes técnicas fuera del control de este selector. No se afirma que
   rechazar analítica impida todos los tratamientos técnicos.

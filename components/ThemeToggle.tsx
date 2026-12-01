@@ -1,5 +1,7 @@
 "use client";
 
+import { removeThemePreference, saveThemePreference } from "@/lib/preference-storage";
+
 export default function ThemeToggle() {
   function toggleTheme() {
     const root = document.documentElement;
@@ -7,7 +9,7 @@ export default function ThemeToggle() {
     // Si ya había selección manual, regresar al sistema
     if (root.hasAttribute("data-theme")) {
       root.removeAttribute("data-theme");
-      localStorage.removeItem("theme");
+      removeThemePreference();
       return;
     }
 
@@ -19,7 +21,7 @@ export default function ThemeToggle() {
     const nextTheme = systemDark ? "light" : "dark";
 
     root.setAttribute("data-theme", nextTheme);
-    localStorage.setItem("theme", nextTheme);
+    saveThemePreference(nextTheme);
   }
 
   return (
