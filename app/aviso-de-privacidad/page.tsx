@@ -17,7 +17,6 @@ export default function PrivacyPage() {
       <header>
         <p>Última actualización: {privacy.updatedAt}</p>
         <h1>Aviso de <em>privacidad.</em></h1>
-        {privacy.isDraft && <p className="legal-draft">Borrador pendiente de completar: responsable, domicilio y proveedor de correo. Este texto no debe presentarse como aviso definitivo hasta completar los campos y validar las prácticas descritas.</p>}
       </header>
 
       <section>
@@ -73,7 +72,7 @@ export default function PrivacyPage() {
         <h2>Cambios a este aviso</h2>
         <p>Publicaremos las actualizaciones en esta misma página con su fecha. Si cambia el tratamiento de manera que requiera una nueva información o consentimiento, lo solicitaremos antes de aplicar ese cambio.</p>
       </section>
-      <footer><Link href="/">Volver al sitio</Link><a href={`mailto:${privacy.email}`}>Contactar sobre privacidad</a></footer>
+      <div className="legal-contact-links"><Link href="/">Volver al sitio</Link><a href={`mailto:${privacy.email}`}>Contactar sobre privacidad</a></div>
     </main>
   );
 }

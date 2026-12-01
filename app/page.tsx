@@ -1,22 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ArrowIcon from "@/components/ArrowIcon";
 import HeroPomelo from "@/components/HeroPomelo";
-import Iso from "@/components/Iso";
 import ProjectShowcase from "@/components/ProjectShowcase";
 import QuoteCalculator from "@/components/QuoteCalculator";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
-import ThemeToggle from "@/components/ThemeToggle";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import PrivacyNotice from "@/components/PrivacyNotice";
-import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
 import WhatWeDoCarousel from "@/components/WhatWeDoCarousel";
 import { WHATSAPP_NUMBER } from "@/lib/quotation";
+import { SHOW_REVIEWS } from "@/data/site";
 
-/** Actívalo cuando haya testimonios reales aprobados. */
-const SHOW_REVIEWS = false;
 const CONTACT_WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hola pomelo404, quiero platicar de mi proyecto.")}`;
 const REDESIGN_WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hola pomelo404, ya tengo un sitio y quiero renovarlo.")}`;
 
@@ -45,52 +39,8 @@ function MarqueeTrack({ items, variant }: { items: string[]; variant: "desktop" 
 }
 
 export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuToggleRef = useRef<HTMLButtonElement>(null);
-  const mobileMenuRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const closeFromOutside = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (mobileMenuRef.current?.contains(target) || menuToggleRef.current?.contains(target)) return;
-      setMenuOpen(false);
-    };
-    const closeWithKeyboard = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setMenuOpen(false);
-      menuToggleRef.current?.focus({ preventScroll: true });
-    };
-    document.addEventListener("pointerdown", closeFromOutside);
-    document.addEventListener("keydown", closeWithKeyboard);
-    return () => {
-      document.removeEventListener("pointerdown", closeFromOutside);
-      document.removeEventListener("keydown", closeWithKeyboard);
-    };
-  }, [menuOpen]);
-
-  const closeMenu = () => setMenuOpen(false);
-
   return (
     <main>
-      <header className="site-nav">
-        <a className="logo" href="#inicio" aria-label="pomelo404, inicio">pomelo<span>404</span><Iso variant="pixel" size={22} /></a>
-        <button ref={menuToggleRef} className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="nav-links">
-          {menuOpen ? "Cerrar" : "Menú"}<span aria-hidden="true">{menuOpen ? "×" : "+"}</span>
-        </button>
-        <nav ref={mobileMenuRef} id="nav-links" className={menuOpen ? "nav-links is-open" : "nav-links"} aria-label="Navegación principal">
-          <a href="#que-hacemos" onClick={closeMenu}>Qué hacemos</a>
-          <a href="#proyectos" onClick={closeMenu}>Proyectos</a>
-          {SHOW_REVIEWS && <a href="#reviews" onClick={closeMenu}>Reviews</a>}
-          <a href="#cotizador" onClick={closeMenu}>Cotizador</a>
-          <a href="#alcance" onClick={closeMenu}>Qué incluye</a>
-          <a href="#contacto" onClick={closeMenu}>Contacto</a>
-          <a href="#cotizador" className="nav-cta" onClick={closeMenu}>Cotiza ahora <span><ArrowIcon direction="up-right" /></span></a>
-          <div className="theme-controls"><ThemeToggle /></div>
-        </nav>
-      </header>
-
       <section id="inicio" className="hero section-shell">
         <div className="hero-copy">
           <p className="kicker"><span /> Estudio web independiente · CDMX</p>
@@ -149,10 +99,16 @@ export default function Home() {
 
       <section id="contacto" className="contact section-shell">
         <div className="contact-art" aria-hidden="true"><div className="contact-fruit">✦</div><span>¡Di hola!</span></div>
-        <div className="contact-copy"><p className="section-index">{SHOW_REVIEWS ? "06" : "05"} / Contacto</p><h2>¿Traes una<br /><em>buena idea?</em></h2><p>Cuéntanos qué quieres lanzar, mejorar o transformar. Si ya tienes sitio, mándanos el link para conocerlo. Respondemos en 1–2 días hábiles.</p><PrivacyNotice /><a href="mailto:hola@pomelo404.com" className="contact-email">hola@pomelo404.com <span><ArrowIcon direction="up-right" /></span></a><WhatsAppButton className="contact-whatsapp" href={CONTACT_WHATSAPP_URL}>Escribir por WhatsApp</WhatsAppButton></div>
+        <div className="contact-copy">
+          <p className="section-index">{SHOW_REVIEWS ? "06" : "05"} / Contacto</p>
+          <h2>¿Traes una<br /><em>buena idea?</em></h2>
+          <p>Cuéntanos qué quieres lanzar, mejorar o transformar. Si ya tienes sitio, mándanos el link para conocerlo. Respondemos en 1–2 días hábiles.</p>
+          <a href="mailto:hola@pomelo404.com" className="contact-email">hola@pomelo404.com <span><ArrowIcon direction="up-right" /></span></a>
+          <WhatsAppButton className="contact-whatsapp" href={CONTACT_WHATSAPP_URL}>Escribir por WhatsApp</WhatsAppButton>
+          <p className="service-privacy-link">Antes de compartir datos, consulta nuestro <Link href="/aviso-de-privacidad">aviso de privacidad</Link>.</p>
+        </div>
       </section>
 
-      <footer className="site-footer section-shell"><a className="logo" href="#inicio">pomelo<span>404</span><Iso variant="pixel" size={22} /></a><p>Webs frescas, sin partes amargas.</p><div><span>© 2026 pomelo404</span><Link href="/aviso-de-privacidad">Aviso de privacidad</Link><PrivacyPreferencesButton /><a href="#inicio">Volver arriba <ArrowIcon direction="up" /></a></div></footer>
     </main>
   );
 }

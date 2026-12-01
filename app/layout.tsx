@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import PrivacyConsent from "@/components/PrivacyConsent";
 import ThemeSync from "@/components/ThemeSync";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -140,7 +142,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es-MX" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body id="page-top" className={`${geistSans.variable} ${geistMono.variable}`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -148,7 +150,9 @@ export default function RootLayout({
           }}
         />
         <ThemeSync />
+        <SiteHeader />
         {children}
+        <SiteFooter />
         <PrivacyConsent />
       </body>
     </html>
