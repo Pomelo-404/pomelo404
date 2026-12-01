@@ -48,10 +48,27 @@ export function calculateEstimate({
 
   // Una landing sola puede iniciar en $6,500; con cualquier ampliación parte de $8,000.
   const subtotal = Math.max(base + pagesCost + extrasCost, landingMinimum);
+  // Conserva el precio base exacto de una landing sencilla, sin redondearlo a $7,000.
+  if (projectType === "landing" && !hasAdditionalScope && timeline === "normal") {
+    return subtotal;
+  }
   return (
     Math.round((subtotal * multiplier) / PRICING_SETTINGS.pages.rounding) *
     PRICING_SETTINGS.pages.rounding
   );
+}
+
+/** El cotizador y WhatsApp comparten la misma base, IVA y total en centavos. */
+export function calculateQuoteTotals(subtotal: number) {
+  const tax = Math.round(subtotal * PRICING_SETTINGS.taxRate * 100) / 100;
+  return { subtotal, tax, total: Math.round((subtotal + tax) * 100) / 100 };
+}
+
+export function calculateTotalRange(subtotal: number) {
+  return {
+    min: calculateQuoteTotals(subtotal * (1 - PRICING_SETTINGS.estimateRangePercent)).total,
+    max: calculateQuoteTotals(subtotal * (1 + PRICING_SETTINGS.estimateRangePercent)).total,
+  };
 }
 
 export function createWhatsAppUrl(input: QuoteInput, estimate: number) {
@@ -66,6 +83,8 @@ export function createWhatsAppUrl(input: QuoteInput, estimate: number) {
 
   const projectName = input.projectName.trim();
   const websiteUrl = input.websiteUrl.trim();
+  const totals = calculateQuoteTotals(estimate);
+  const range = calculateTotalRange(estimate);
   const message = [
     "¡Hola!",
     "Acabo de completar el cotizador y quiero platicar de mi proyecto.",
@@ -78,10 +97,13 @@ export function createWhatsAppUrl(input: QuoteInput, estimate: number) {
     `Páginas: ${input.pages}`,
     `Extras: ${extras}`,
     `Entrega: ${input.timeline === "express" ? "Express" : "6–8 semanas"}`,
-    `Estimado: ${formatMoney(estimate)} MXN + IVA`,
-    `Rango probable: ${formatMoney(estimate * (1 - PRICING_SETTINGS.estimateRangePercent))} – ${formatMoney(estimate * (1 + PRICING_SETTINGS.estimateRangePercent))}`,
+    `Subtotal estimado: ${formatMoney(totals.subtotal)} MXN`,
+    `IVA (${Math.round(PRICING_SETTINGS.taxRate * 100)}%): ${formatMoney(totals.tax)} MXN`,
+    `Total estimado con IVA: ${formatMoney(totals.total)} MXN`,
+    `Rango probable con IVA: ${formatMoney(range.min)} – ${formatMoney(range.max)} MXN`,
     "",
     "Me gustaría conocer los siguientes pasos.",
+    "Aviso de privacidad: https://www.pomelo404.com/aviso-de-privacidad",
   ]
     .filter((line): line is string => line !== null)
     .join("\n");

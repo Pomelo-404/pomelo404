@@ -2,9 +2,10 @@
 
 import type { CSSProperties } from "react";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import PrivacyNotice from "@/components/PrivacyNotice";
 import { ADD_ONS, PRICING_SETTINGS, PROJECT_TYPES } from "@/data/pricing";
 import { useQuote } from "@/hooks/useQuote";
-import { formatMoney } from "@/lib/quotation";
+import { calculateQuoteTotals, calculateTotalRange, formatMoney } from "@/lib/quotation";
 
 /** Presenta el cotizador; todos los precios y límites viven en data/pricing.ts. */
 export default function QuoteCalculator() {
@@ -24,6 +25,8 @@ export default function QuoteCalculator() {
     estimate,
     whatsappUrl,
   } = useQuote();
+  const totals = calculateQuoteTotals(estimate);
+  const range = calculateTotalRange(estimate);
 
   return (
     <section
@@ -176,13 +179,17 @@ export default function QuoteCalculator() {
           </fieldset>
         </form>
         <aside className="quote-result" aria-live="polite">
-          <p>Estimado inicial</p>
-          <strong>{formatMoney(estimate)}</strong>
-          <span>MXN + IVA</span>
+          <p>Total estimado</p>
+          <strong>{formatMoney(totals.total)}</strong>
+          <span>MXN · IVA incluido</span>
+          <dl className="quote-tax-breakdown">
+            <div><dt>Subtotal</dt><dd>{formatMoney(totals.subtotal)}</dd></div>
+            <div><dt>IVA ({Math.round(PRICING_SETTINGS.taxRate * 100)}%)</dt><dd>{formatMoney(totals.tax)}</dd></div>
+          </dl>
           <div className="estimate-range">
-            <span>Rango probable</span>
+            <span>Rango probable con IVA incluido</span>
             <b>
-              {formatMoney(estimate * (1 - PRICING_SETTINGS.estimateRangePercent))} – {formatMoney(estimate * (1 + PRICING_SETTINGS.estimateRangePercent))}
+              {formatMoney(range.min)} – {formatMoney(range.max)}
             </b>
           </div>
           <ul>
@@ -191,6 +198,7 @@ export default function QuoteCalculator() {
             <li>Desarrollo en Next.js</li>
             <li>Publicación en Vercel</li>
           </ul>
+          <PrivacyNotice />
           <WhatsAppButton href={whatsappUrl}>
             Enviar por WhatsApp
           </WhatsAppButton>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/analytics";
 import ArrowIcon from "@/components/ArrowIcon";
 import Image from "next/image";
 import { createPortal } from "react-dom";

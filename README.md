@@ -1,20 +1,21 @@
-# Cotizador · default forzado v9
+# pomelo404 · proyecto actual
 
-Corrige el caso en que Fast Refresh conserva el estado anterior del cotizador.
+Next.js con App Router, desplegado por el usuario en Vercel.
 
-## Estado inicial esperado
+- Desarrollo: `pnpm dev`.
+- Compilación: `pnpm build`.
+- Pruebas de precios y privacidad: `pnpm test:privacy`.
+- Precios e IVA: `data/pricing.ts`.
+- Aviso y campos legales pendientes: `data/privacy.ts`.
+- Preparación legal y Google Analytics opcional: `README-PRIVACY.md`.
 
-- Landing page seleccionada.
-- 1 página.
-- Sin extras.
-- Entrega normal.
-- $8,000 MXN + IVA.
+El cotizador inicia en Landing, 1 página, sin extras y entrega normal:
+$6,500 de subtotal + $1,040 de IVA = $7,540 MXN de total estimado.
+El cálculo y el mensaje de WhatsApp comparten el mismo desglose.
 
-## Aplicación
+La analítica no se carga hasta aceptar. GA4 necesita además `NEXT_PUBLIC_GA_ID`;
+no configurar eventos que envíen datos personales o enlaces wa.me completos.
+La versión ligera fue retirada; las antiguas URLs redirigen a la portada.
 
-1. Copia el contenido sobre la raíz del repositorio.
-2. Detén el servidor de desarrollo.
-3. Ejecuta nuevamente `pnpm dev`.
-4. Haz una recarga completa del navegador: `Cmd + Shift + R` en macOS o `Ctrl + Shift + R` en Windows.
-
-`app/page.tsx` incluye una key de versión en `QuoteCalculator` para que React descarte el estado preservado. No es necesario borrar datos del navegador.
+El aviso sigue siendo un borrador hasta completar datos y revisar las prácticas.
+No se realiza ningún despliegue automático desde este proyecto.

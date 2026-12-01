@@ -10,11 +10,14 @@ Base cotejada: `master` en `9443c7cfd3a0c67ffd6e320e0f1e2811dadcff4c`.
 - Navegadores sin `aspect-ratio` o CSS Grid: composición simplificada y legible mediante `@supports`.
 - Internet Explorer 10/11: presentación estática de una columna. Next.js 16 no garantiza hidratación, por lo que el menú, el tema, el cotizador y el carrusel pueden no ser interactivos.
 
-## Versión independiente
+## Una sola versión
 
-`/legacy` sirve HTML, CSS y JavaScript ES5 desde `public/legacy/`. Los navegadores sin soporte de módulos y las visitas con JavaScript desactivado se envían a esta versión; también existe un enlace manual en el footer.
-
-La versión legacy conserva un cotizador básico y WhatsApp sin depender de React. El número configurado en `public/legacy/legacy.js` debe actualizarse junto con `lib/quotation.ts`.
+Se retiró la versión ligera el 30 de noviembre de 2026, incluidos su cotizador y
+testimonios provisionales. Las antiguas URLs `/legacy` y `/legacy/*` redirigen a `/`.
+No hay redirecciones automáticas para visitantes sin módulos o sin JavaScript.
+El contenido renderizado en servidor sigue disponible; el cotizador, carruseles,
+tema manual y preferencias interactivas necesitan un navegador compatible.
+Sin JavaScript no se cargan herramientas de analítica.
 
 ## Prueba recomendada
 

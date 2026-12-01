@@ -15,7 +15,10 @@ flowchart TD
   DOMAIN --> CANONICAL["Canonical · https://www.pomelo404.com"]
   SITE --> BRAND["Activos de marca"]
   SITE --> SEO["SEO y social sharing"]
-  SITE --> LEGACY["Fallback independiente · /legacy"]
+  SITE --> PRIVACY["Aviso de privacidad · borrador con campos legales pendientes"]
+  PRIVACY --> LEGAL_DATA["data/privacy.ts · responsable / domicilio / correo / conservación"]
+  LAYOUT --> CONSENT["PrivacyConsent · aceptación / rechazo / revocación"]
+  CONSENT --> METRICS["Vercel Analytics + Speed Insights + GA4 opcional"]
 
   PAGE --> NAV["Nav + menú móvil"]
   PAGE --> HERO["Hero"]
@@ -75,12 +78,7 @@ flowchart TD
   COMPAT --> OLD["Sin aspect-ratio / Grid · una columna legible"]
   COMPAT --> IE["IE10/11 · lectura estática sin hidratación"]
 
-  LEGACY --> LEGACY_HTML["public/legacy/index.html · contenido"]
-  LEGACY --> LEGACY_CSS["public/legacy/legacy.css · CSS tradicional"]
-  LEGACY --> LEGACY_JS["public/legacy/legacy.js · cotizador ES5"]
-  LEGACY --> LEGACY_ROUTE["next.config.ts · rewrite /legacy"]
-  LAYOUT --> LEGACY_DETECT["script nomodule + noscript"]
-  LEGACY_DETECT --> LEGACY
+  SITE --> OLD_URLS["next.config.ts · /legacy/* redirige a portada"]
 
   BRAND --> ISO["Isotipo elegido · Pixel"]
   BRAND --> CARDS["Tarjetas de presentación · exploración"]
@@ -118,9 +116,16 @@ flowchart TD
 - `app/globals.css`: estilos del carrusel para 3, 2 y 1 tarjetas visibles según el ancho.
 - `app/globals.css`: secciones comentadas, colores derivados sin `color-mix()`, controles Firefox y fallbacks progresivos.
 - `README-COMPATIBILITY.md`: niveles de soporte, límites de Next.js 16 y protocolo de prueba entre navegadores.
-- `public/legacy/`: versión estática sin React con proyectos, reviews, contacto y cotizador básico.
-- `app/layout.tsx`: redirección de navegadores sin módulos y visitantes sin JavaScript hacia `/legacy`.
-- `next.config.ts`: expone el HTML estático mediante la ruta limpia `/legacy`.
+- `public/legacy/`: retirado el 30-11-2026, incluidos precios y testimonios de ejemplo.
+- `app/layout.tsx`: sin redirección nomodule/noscript; monta el control de privacidad.
+- `next.config.ts`: redirección permanente de URLs antiguas `/legacy/*` a `/`.
+- `app/aviso-de-privacidad/page.tsx`: aviso integral, borrador sin indexación.
+- `data/privacy.ts`: completar responsable, domicilio y proveedor de correo antes de publicar.
+- `components/PrivacyNotice.tsx`: información simplificada antes de enviar datos.
+- `components/PrivacyConsent.tsx`: bloquea analítica hasta aceptar; rechazo y revocación.
+- `lib/privacy-consent.ts`: decisión local versionada; no contiene datos de prospectos.
+- `lib/analytics.ts`: evita eventos de Vercel anteriores al consentimiento.
+- `README-PRIVACY.md`: prácticas propuestas, activación segura de GA4 y verificación.
 
 ## Contratos que no deben romperse
 
@@ -143,18 +148,18 @@ flowchart TD
 15. Los siete colores principales de `:root` permanecen intactos; los tonos secundarios usan variables derivadas fijas.
 16. En Samsung Internet se declara `color-scheme` explícitamente para reducir la recolorización automática del navegador.
 17. La compatibilidad con IE10/11 es únicamente visual: Next.js 16 no garantiza hidratación ni interacción allí.
-18. `/legacy` no depende del bundle de React; su JavaScript debe conservar sintaxis ES5.
-19. El número de WhatsApp en la versión completa y legacy debe mantenerse sincronizado.
+18. No restaurar la versión ligera ni sus redirecciones automáticas sin petición explícita.
+19. WhatsApp recibe el mensaje prellenado al abrir su URL; informar antes de ese clic.
 20. Ninguna propuesta de tarjeta es oficial hasta que el usuario elija una dirección; todas mantienen el QR hacia el dominio canónico.
 21. Forma Libre conserva siempre un enlace externo aunque el iframe funcione; el sitio remoto puede cambiar sus políticas de embebido.
 22. El iframe de Forma Libre se monta al abrir el modal y ocupa todo el espacio disponible bajo la descripción, tanto en escritorio como en móvil.
-23. `layout.tsx`, `package.json` y `pnpm-lock.yaml` gestionan Analytics/Speed Insights por separado y no se sobrescriben desde este módulo.
+23. La analítica se monta sólo a través de `PrivacyConsent` tras aceptar; no llamar a track directamente.
 24. El modal congela la posición de la landing con `body: fixed`, usa foco con `preventScroll` y restaura el punto exacto al cerrar; `Escape` también devuelve el foco a la tarjeta.
 25. La captura de Forma Libre usa `loading="eager"` porque Next.js la detecta como elemento LCP; las demás imágenes conservan carga diferida.
-26. La landing normal sin extras cuesta $8,000 con una página y $91,000 con veinte; identidad, copy, motion, CMS y entrega express se suman después.
+26. La landing normal sin extras conserva $6,500 de subtotal exacto; ampliaciones parten del mínimo configurado de $8,000. UI y WhatsApp muestran total con IVA.
 27. El precio por página es específico por tipo: cambiar la curva de landing no debe alterar Sitio de marca ni E-commerce.
 28. El menú móvil escucha `pointerdown` únicamente mientras está abierto; clic/touch fuera del nav y del botón lo cierra, y `Escape` devuelve el foco al botón.
-29. El cotizador inicia en Landing, una página, sin extras y entrega normal; su estimado visible inicial es $8,000 MXN + IVA.
+29. El cotizador inicia en Landing, una página, sin extras y entrega normal; total inicial $7,540 MXN con IVA del 16%.
 30. `QuoteCalculator` conserva una key de versión para que el cambio de defaults fuerce un remount y no herede el estado anterior de Fast Refresh.
 
 ## Próximos pasos pendientes

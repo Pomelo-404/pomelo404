@@ -1,11 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  async rewrites() {
+  async redirects() {
     return [
       {
-        source: "/legacy",
-        destination: "/legacy/index.html",
+        source: "/legacy/:path*",
+        destination: "/",
+        permanent: true,
       },
     ];
   },

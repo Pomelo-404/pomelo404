@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import PrivacyConsent from "@/components/PrivacyConsent";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -140,17 +139,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es-MX" suppressHydrationWarning>
-      <head>
-        <script
-          noModule
-          dangerouslySetInnerHTML={{
-            __html: "window.location.replace('/legacy/');",
-          }}
-        />
-        <noscript>
-          <meta httpEquiv="refresh" content="0; url=/legacy/" />
-        </noscript>
-      </head>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <script
           type="application/ld+json"
@@ -159,8 +147,7 @@ export default function RootLayout({
           }}
         />
         {children}
-        <Analytics />
-        <SpeedInsights />
+        <PrivacyConsent />
       </body>
     </html>
   );
