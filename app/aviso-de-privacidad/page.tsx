@@ -13,7 +13,6 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <main className="legal-page section-shell">
-      <Link className="legal-back" href="/">Volver a pomelo404</Link>
       <header>
         <p>Última actualización: {privacy.updatedAt}</p>
         <h1>Aviso de <em>privacidad.</em></h1>
