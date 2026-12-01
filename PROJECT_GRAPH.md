@@ -123,9 +123,13 @@ flowchart TD
 - `data/privacy.ts`: completar responsable, domicilio y proveedor de correo antes de publicar.
 - `components/PrivacyNotice.tsx`: información simplificada antes de enviar datos.
 - `components/PrivacyConsent.tsx`: bloquea analítica hasta aceptar; rechazo y revocación.
-- `lib/privacy-consent.ts`: decisión sólo en memoria; nueva autorización al recargar, sin leer storage.
-- `lib/preference-storage.ts`: bloquea todo acceso al tema persistido hasta aceptar en esta visita.
+- `lib/privacy-consent.ts`: acepta/rechaza 180 días; sólo consulta el registro necesario de consentimiento antes de aceptar. Valida fechas, versión y firma; retira analítica al revocar o vencer.
+- `data/privacy-options.ts`: plazo y herramientas compartidos con la interfaz. Incrementar versión para nuevas finalidades; cambiar herramientas o ID GA invalida la decisión anterior.
+- `lib/preference-storage.ts`: bloquea acceso al tema persistido sin una aceptación vigente.
 - `lib/analytics.ts`: evita eventos de Vercel anteriores al consentimiento.
+- `components/GoogleAnalytics.tsx`: etiqueta GA4 opcional y visitas manuales de App Router.
+- GA4 local: `NEXT_PUBLIC_GA_ID=G-HFVWVWKY0M` en `.env.local`; replicar en Vercel Production y desplegar manualmente. No instalar GTM en paralelo.
+- `lib/google-analytics.ts`: sólo rutas públicas, fuentes fijas de WhatsApp e ID público de proyecto; no exportar campos ni href de cotizaciones.
 - `README-PRIVACY.md`: prácticas propuestas, activación segura de GA4 y verificación.
 
 ## Contratos que no deben romperse

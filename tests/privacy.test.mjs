@@ -27,6 +27,7 @@ function loadModule(path, imports = {}, globals = {}) {
 
 const pricing = loadModule("data/pricing.ts");
 const quote = loadModule("lib/quotation.ts", { "@/data/pricing": pricing });
+const privacyOptions = loadModule("data/privacy-options.ts", {}, { process: { env: { NEXT_PUBLIC_GA_ID: "G-TEST" } } });
 const base = { projectName: "", websiteUrl: "", projectType: "landing", pages: 1, timeline: "normal", selectedAddOns: [] };
 
 test("landing inicial: $6,500 + $1,040 = $7,540; rango con impuestos", () => {
@@ -64,9 +65,13 @@ test("todos los tipos y extras producen totales e IVA consistentes", () => {
   }
 });
 
-function consentEnvironment(blocked = false) {
-  const store = new Map();
+function consentEnvironment(blocked = false, options = {}) {
+  const store = options.store ?? new Map();
   const storageCalls = [];
+  const timers = new Map();
+  let now = 1_800_000_000_000;
+  let nextTimer = 0;
+  class FakeDate extends Date { static now() { return now; } }
   let reloads = 0;
   const location = { hostname: "www.pomelo404.com", reload() { reloads += 1; } };
   const window = new EventTarget();
@@ -76,19 +81,29 @@ function consentEnvironment(blocked = false) {
     setItem(key, value) { storageCalls.push(["set", key]); if (blocked) throw new Error("blocked"); store.set(key, value); },
     removeItem(key) { storageCalls.push(["remove", key]); store.delete(key); },
   };
-  const consent = loadModule("lib/privacy-consent.ts", {}, {
+  const document = new EventTarget();
+  document.cookie = "_ga=sample; _ga_TEST=sample";
+  const consent = loadModule("lib/privacy-consent.ts", { "@/data/privacy-options": options.config ?? privacyOptions }, {
     window, location, localStorage, Event,
-    document: { cookie: "_ga=sample; _ga_TEST=sample" },
+    document, Date: FakeDate,
+    setTimeout(callback, delay) { timers.set(++nextTimer, { callback, at: now + delay }); return nextTimer; },
+    clearTimeout(id) { timers.delete(id); },
     process: { env: { NEXT_PUBLIC_GA_ID: "G-TEST" } },
   });
   const preferences = loadModule("lib/preference-storage.ts", { "@/lib/privacy-consent": consent }, { localStorage });
-  return { consent, preferences, store, storageCalls, window, reloads: () => reloads };
+  return {
+    consent, preferences, store, storageCalls, window, reloads: () => reloads,
+    advance(ms) {
+      now += ms;
+      for (const [id, timer] of Array.from(timers)) {
+        if (timer.at <= now) { timers.delete(id); timer.callback(); }
+      }
+    },
+  };
 }
 
-test("inicio y rechazo: cero accesos al almacenamiento local", () => {
+test("inicio y rechazo: sólo acceden al registro necesario, nunca al tema", () => {
   const { consent, preferences, store, storageCalls } = consentEnvironment();
-  // Ni siquiera una aceptación de una versión anterior se lee antes de aceptar.
-  store.set(consent.CONSENT_KEY, JSON.stringify({ version: 1, analytics: true }));
   store.set("theme", "dark");
   assert.equal(consent.getConsent(), "unset");
   preferences.readThemePreference();
@@ -99,18 +114,18 @@ test("inicio y rechazo: cero accesos al almacenamiento local", () => {
   preferences.readThemePreference();
   preferences.saveThemePreference("dark");
   preferences.removeThemePreference();
-  assert.equal(storageCalls.length, 0);
+  assert.ok(storageCalls.every(([, key]) => key === consent.CONSENT_KEY));
+  assert.equal(JSON.parse(store.get(consent.CONSENT_KEY)).analytics, false);
   assert.equal(store.get("theme"), "dark");
 });
 
-test("tema persistente sólo tras aceptar; decisión de privacidad nunca se guarda", () => {
+test("tema persistente sólo con aceptación vigente", () => {
   const { consent, preferences, store, storageCalls } = consentEnvironment();
   consent.saveConsent(true);
-  assert.equal(storageCalls.length, 0);
   preferences.saveThemePreference("dark");
   assert.equal(preferences.readThemePreference(), "dark");
-  assert.equal(store.has(consent.CONSENT_KEY), false);
-  assert.deepEqual(storageCalls, [["set", "theme"], ["get", "theme"]]);
+  assert.equal(store.has(consent.CONSENT_KEY), true);
+  assert.deepEqual(storageCalls.filter(([, key]) => key === "theme"), [["set", "theme"], ["get", "theme"]]);
 });
 
 test("aceptar y revocar bloquea Google inmediatamente y retira scripts recargando", () => {
@@ -122,11 +137,13 @@ test("aceptar y revocar bloquea Google inmediatamente y retira scripts recargand
   assert.equal(env.window["ga-disable-G-TEST"], true);
   assert.equal(env.consent.getConsent(), "rejected");
   assert.equal(env.reloads(), 1);
-  const afterCleanup = env.storageCalls.length;
+  const afterCleanup = env.storageCalls.filter(([, key]) => key !== env.consent.CONSENT_KEY).length;
   env.preferences.readThemePreference();
   env.preferences.saveThemePreference("light");
   env.preferences.removeThemePreference();
-  assert.equal(env.storageCalls.length, afterCleanup);
+  assert.equal(env.storageCalls.filter(([, key]) => key !== env.consent.CONSENT_KEY).length, afterCleanup);
+  const reload = consentEnvironment(false, { store: env.store });
+  assert.equal(reload.consent.getConsent(), "rejected");
 });
 
 test("almacenamiento bloqueado: rechazar funciona en memoria sin romper la visita", () => {
@@ -141,6 +158,8 @@ test("sin consentimiento no se encolan eventos personalizados", () => {
   const analytics = loadModule("lib/analytics.ts", {
     "@vercel/analytics": { track: (...args) => calls.push(args) },
     "@/lib/privacy-consent": env.consent,
+    "@/data/privacy-options": privacyOptions,
+    "@/lib/google-analytics": { trackGoogleProject() {} },
   });
   analytics.track("Project opened", { project: "Forma Libre" });
   assert.equal(calls.length, 0);
@@ -150,4 +169,149 @@ test("sin consentimiento no se encolan eventos personalizados", () => {
   env.consent.saveConsent(false);
   analytics.track("Project opened", { project: "Forma Libre" });
   assert.equal(calls.length, 1);
+});
+
+test("aceptación y rechazo sobreviven a recargar sin renovar el plazo", () => {
+  for (const accepted of [false, true]) {
+    const first = consentEnvironment();
+    first.consent.saveConsent(accepted);
+    const saved = first.store.get(first.consent.CONSENT_KEY);
+    const second = consentEnvironment(false, { store: first.store });
+    assert.equal(second.consent.getConsent(), accepted ? "accepted" : "rejected");
+    second.advance(10 * 24 * 60 * 60 * 1000);
+    assert.equal(second.consent.getConsent(), accepted ? "accepted" : "rejected");
+    assert.equal(second.store.get(second.consent.CONSENT_KEY), saved);
+  }
+});
+
+test("vencimiento exacto a 180 días vuelve a preguntar en ambos casos", () => {
+  const validity = privacyOptions.CONSENT_SETTINGS.validityDays * 24 * 60 * 60 * 1000;
+  for (const accepted of [false, true]) {
+    const env = consentEnvironment();
+    env.consent.saveConsent(accepted);
+    env.advance(validity - 1);
+    assert.notEqual(env.consent.getConsent(), "unset");
+    env.advance(1);
+    assert.equal(env.consent.getConsent(), "unset");
+  }
+});
+
+test("versión, herramientas o ID de GA distintos invalidan la decisión", () => {
+  for (const accepted of [false, true]) {
+    const env = consentEnvironment();
+    env.consent.saveConsent(accepted);
+    for (const signature of ["nueva-version", "nuevo-id-google", "nueva-herramienta"]) {
+      const updated = consentEnvironment(false, { store: env.store, config: { ...privacyOptions, CONSENT_OPTIONS_SIGNATURE: signature } });
+      assert.equal(updated.consent.getConsent(), "unset");
+    }
+  }
+});
+
+test("datos corruptos, incompletos o fechas futuras no autorizan analítica", () => {
+  const env = consentEnvironment();
+  for (const invalid of ["{", "null", "{}", '{"analytics":true}']) {
+    env.store.set(env.consent.CONSENT_KEY, invalid);
+    assert.equal(env.consent.getConsent(), "unset");
+  }
+  env.consent.saveConsent(true);
+  const record = JSON.parse(env.store.get(env.consent.CONSENT_KEY));
+  env.store.set(env.consent.CONSENT_KEY, "{corrupto");
+  assert.equal(env.consent.getConsent(), "unset");
+  record.decidedAt += 1000;
+  record.expiresAt += 1000;
+  env.store.set(env.consent.CONSENT_KEY, JSON.stringify(record));
+  assert.equal(env.consent.getConsent(), "unset");
+});
+
+test("con la página abierta, el vencimiento notifica y retira analítica", () => {
+  const env = consentEnvironment();
+  env.consent.saveConsent(true);
+  let updates = 0;
+  const unsubscribe = env.consent.subscribeConsent(() => { updates += 1; });
+  env.advance(privacyOptions.CONSENT_SETTINGS.validityDays * 24 * 60 * 60 * 1000);
+  assert.equal(env.consent.getConsent(), "unset");
+  assert.ok(updates > 0);
+  assert.equal(env.reloads(), 1);
+  unsubscribe();
+});
+
+test("rechazar en otra pestaña retira analítica sin olvidar el rechazo", () => {
+  const first = consentEnvironment();
+  first.consent.saveConsent(true);
+  const unsubscribe = first.consent.subscribeConsent(() => {});
+  const other = consentEnvironment(false, { store: first.store });
+  other.consent.saveConsent(false);
+  const event = new Event("storage");
+  Object.defineProperty(event, "key", { value: first.consent.CONSENT_KEY });
+  first.window.dispatchEvent(event);
+  assert.equal(first.consent.getConsent(), "rejected");
+  assert.equal(first.reloads(), 1);
+  unsubscribe();
+});
+
+function googleEnvironment(config = privacyOptions) {
+  const env = consentEnvironment(false, { config });
+  const events = [];
+  env.window.location.origin = "https://www.pomelo404.com";
+  env.window.location.pathname = "/";
+  env.window.gtag = (...args) => events.push(args);
+  const google = loadModule("lib/google-analytics.ts", {
+    "@/data/privacy-options": config,
+    "@/lib/privacy-consent": env.consent,
+  }, {
+    window: env.window,
+    document: { referrer: "https://buscador.example/buscar?email=privado@example.com" },
+    URL,
+  });
+  return { ...env, google, events };
+}
+
+test("GA4 no configura ni encola eventos sin consentimiento o sin ID", () => {
+  const env = googleEnvironment();
+  env.google.trackGooglePageView("/");
+  env.google.trackWhatsAppClick("quote");
+  assert.equal(env.events.length, 0);
+  env.consent.saveConsent(false);
+  env.google.trackGoogleProject("open");
+  assert.equal(env.events.length, 0);
+  const disabled = googleEnvironment({ ...privacyOptions, CONSENT_SETTINGS: { ...privacyOptions.CONSENT_SETTINGS, googleAnalyticsId: "" } });
+  disabled.consent.saveConsent(true);
+  disabled.google.trackGooglePageView("/");
+  assert.equal(disabled.events.length, 0);
+});
+
+test("GA4 se inicializa una vez y usa visitas manuales sin query ni hash", () => {
+  const env = googleEnvironment();
+  env.consent.saveConsent(true);
+  env.google.trackGooglePageView("/?email=privado@example.com#secreto");
+  env.google.trackGooglePageView("/aviso-de-privacidad");
+  const configs = env.events.filter(([command]) => command === "config");
+  assert.equal(configs.length, 1);
+  assert.equal(configs[0][2].send_page_view, false);
+  assert.equal(configs[0][2].allow_google_signals, false);
+  const pages = env.events.filter(([command, name]) => command === "event" && name === "page_view");
+  assert.equal(pages.length, 2);
+  assert.equal(pages[0][2].page_location, "https://www.pomelo404.com/");
+  assert.equal(pages[1][2].page_location, "https://www.pomelo404.com/aviso-de-privacidad");
+  assert.equal(pages[0][2].page_referrer, "https://buscador.example");
+  assert.ok(!JSON.stringify(env.events).includes("privado@example.com"));
+  assert.equal(env.google.safePagePath("/posible-dato-personal"), "/other");
+});
+
+test("GA4 mide intención de contacto con parámetros fijos, no URLs o mensajes", () => {
+  const env = googleEnvironment();
+  env.consent.saveConsent(true);
+  env.google.trackWhatsAppClick("quote");
+  env.google.trackWhatsAppClick("services");
+  env.google.trackWhatsAppClick("contact");
+  env.google.trackWhatsAppClick("https://wa.me/?text=privado");
+  env.google.trackGoogleProject("open");
+  const clicks = env.events.filter(([command, name]) => command === "event" && name === "whatsapp_click");
+  assert.equal(clicks.length, 3);
+  assert.deepEqual(clicks.map(([, , data]) => data.source), ["quote", "services", "contact"]);
+  assert.ok(!JSON.stringify(env.events).includes("wa.me"));
+  const before = env.events.length;
+  env.consent.saveConsent(false);
+  env.google.trackWhatsAppClick("contact");
+  assert.equal(env.events.length, before);
 });

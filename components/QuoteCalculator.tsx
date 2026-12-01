@@ -1,8 +1,8 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import PrivacyNotice from "@/components/PrivacyNotice";
 import { ADD_ONS, PRICING_SETTINGS, PROJECT_TYPES } from "@/data/pricing";
 import { useQuote } from "@/hooks/useQuote";
 import { calculateQuoteTotals, calculateTotalRange, formatMoney } from "@/lib/quotation";
@@ -198,8 +198,10 @@ export default function QuoteCalculator() {
             <li>Desarrollo en Next.js</li>
             <li>Publicación en Vercel</li>
           </ul>
-          <PrivacyNotice />
-          <WhatsAppButton href={whatsappUrl}>
+          <div className="privacy-notice">
+            <p>Antes de compartir datos, consulta nuestro <Link href="/aviso-de-privacidad">aviso de privacidad</Link>.</p>
+          </div>
+          <WhatsAppButton href={whatsappUrl} source="quote">
             Enviar por WhatsApp
           </WhatsAppButton>
           <small>

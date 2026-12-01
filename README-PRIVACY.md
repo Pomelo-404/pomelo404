@@ -13,24 +13,33 @@
 4. Designar a quien atiende ARCO en `hola@pomelo404.com`; verificar ese buzón.
    Habilitar doble factor, restringir dispositivos y asegurar respaldos.
 5. Tras validar todos los campos y procedimientos, cambiar `isDraft` a `false`.
-   El borrador tiene advertencia visible y no se indexa. No acredita cumplimiento.
+  Mientras `isDraft` sea true no se indexa. El usuario retiró la advertencia visual;
+  ello no completa automáticamente los campos ni acredita cumplimiento.
 
 ## Analítica y consentimiento
 
 - El control global es `components/PrivacyConsent.tsx`.
 - Vercel Analytics, Speed Insights y GA4 no se montan sin aceptar analítica.
-- La aceptación y el rechazo viven únicamente en memoria de la visita. No se lee
-  ni escribe localStorage o sessionStorage antes de aceptar, ni siquiera para
-  recuperar consentimientos anteriores. Una recarga o nueva pestaña pregunta de nuevo.
+- Excepción necesaria: `pomelo-privacy` en localStorage recuerda aceptación y
+  rechazo durante 180 días, sin renovar el plazo al navegar o recargar. Contiene
+  versión, firma de opciones, decisión, fecha y vencimiento; no contiene campos
+  del cotizador. Es el único registro consultado sin una aceptación previa.
+- `data/privacy-options.ts` define el plazo y las herramientas. Si cambian las
+  herramientas, el ID de GA4, la duración o la versión de las finalidades, cambia
+  la firma y la decisión anterior deja de autorizar analítica. Para nuevas
+  finalidades/categorías debe incrementarse `version`. No modificar los datos
+  legales del responsable para cambiar estas opciones.
 - Sólo después de aceptar, `lib/preference-storage.ts` permite leer o guardar el
   tema. Sin aceptar, el control funciona en memoria y el sistema sigue funcionando.
-  No se guardan datos del cotizador ni una decisión de privacidad persistente.
+  No se guardan datos del cotizador. Si el navegador bloquea almacenamiento, la
+  decisión funciona en memoria durante la visita y puede preguntarse al recargar.
 - Aceptar y rechazar tienen la misma prominencia. El footer permite cambiar la
-  decisión. Al revocar una aceptación previa de esta visita se bloquean eventos,
+  decisión. Al revocar una aceptación se guarda el rechazo, se bloquean eventos,
   se intentan quitar tema, preferencias antiguas y cookies de GA del origen, y se
-  recarga para eliminar scripts ya descargados. Rechazar inicialmente no accede
-  a almacenamiento ni a cookies. Datos de versiones anteriores no se leen antes
-  de aceptar; el usuario puede borrarlos desde su navegador.
+  recarga para eliminar scripts ya descargados sin borrar la decisión de rechazo.
+  El vencimiento se comprueba también con la página abierta y al recuperar foco.
+  Los cambios de decisión se sincronizan entre pestañas; eliminar el registro,
+  su corrupción, su vencimiento o una nueva firma requieren volver a preguntar.
 - El hosting y los servicios externos que el visitante abre pueden procesar
   solicitudes técnicas fuera del control de este selector. No se afirma que
   rechazar analítica impida todos los tratamientos técnicos.
@@ -39,20 +48,49 @@
 
 ## Google Analytics (opcional, no activado sin ID)
 
+ID configurado localmente: `G-HFVWVWKY0M`. Es un identificador público, no una
+contraseña. `.env.local` está ignorado y no se incluye en los ZIP; `.env.example`
+conserva el valor para reproducir la configuración. La recepción en Google aún
+debe comprobarse en Tiempo real después del despliegue.
+
 1. Crear propiedad y flujo web GA4 para el dominio principal.
-2. En la medición mejorada del flujo, desactivar clics salientes e interacciones
-   con formularios: los enlaces wa.me contienen texto de cotización y no deben
-   enviarse como `link_url`. No configurar eventos que recopilen campos,
+2. Desactivar la medición mejorada del flujo: las visitas y clics se envían
+   manualmente desde el código. Esto evita visitas duplicadas por cambios de
+   historial y clics salientes que incluyan enlaces wa.me con texto privado.
+   No configurar eventos que recopilen campos,
    teléfonos, correos, mensajes ni URLs aportadas por prospectos.
 3. Revisar retención, Google Signals y vínculos publicitarios en el panel.
    Esta integración deniega almacenamiento y personalización publicitaria.
-4. Copiar `.env.example` a `.env.local` e introducir `NEXT_PUBLIC_GA_ID=G-...`.
+4. En otra copia local, copiar `.env.example` a `.env.local`.
+   En Vercel, usar `NEXT_PUBLIC_GA_ID=G-HFVWVWKY0M`.
    Configurar la misma variable en Vercel sólo en producción y volver a desplegar.
    No se cambia Vercel desde esta tarea y no se añade una dependencia nueva.
 5. En una ventana limpia, comprobar en Red: ninguna solicitud a Google Analytics,
    Vercel Analytics o Speed Insights antes de aceptar o después de rechazar;
    aceptar activa las herramientas; revocar deja de enviarlas tras recargar.
    Los bloqueadores pueden impedirlas incluso al aceptar.
+
+### Eventos implementados
+
+`components/GoogleAnalytics.tsx` mide navegación App Router sin contar como
+otra página los cambios de ancla. `lib/google-analytics.ts` inicializa una sola
+etiqueta y sólo acepta rutas públicas y parámetros conocidos.
+
+- `page_view`: portada y aviso de privacidad, sin query ni hash.
+- `whatsapp_click`: `source` con valores `quote`, `services` o `contact`.
+- `project_open`, `project_close`, `project_visit`: ID público `forma-libre`.
+
+Un clic en WhatsApp mide intención de contacto; no confirma que se haya enviado
+el mensaje, que exista una venta ni que deba registrarse `generate_lead`.
+Los eventos de proyectos existentes en Vercel se conservan. No se añadieron
+dependencias ni se usa Google Tag Manager. No pegar una segunda etiqueta en layout.
+
+Para verificar: usa Tiempo real o DebugView con el depurador de Google después
+de desplegar con tu ID real. No se puede verificar recepción en una propiedad
+sin un ID y acceso a sus reportes. En GA4 registra `source` y `project_id` como
+dimensiones personalizadas de evento si quieres utilizarlas en reportes propios.
+Mantén revisados los destinos enlazados de la etiqueta y no habilites publicidad
+ni recopilación de datos proporcionados por usuarios sin revisar consentimiento.
 
 ## Datos y conservación
 

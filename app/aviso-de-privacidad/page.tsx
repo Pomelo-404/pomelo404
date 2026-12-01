@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PrivacyPreferencesButton from "@/components/PrivacyPreferencesButton";
 import { PRIVACY_SETTINGS as privacy } from "@/data/privacy";
+import { CONSENT_SETTINGS } from "@/data/privacy-options";
 
 export const metadata: Metadata = {
   title: "Aviso de privacidad",
@@ -48,9 +49,10 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Almacenamiento local y analítica opcional</h2>
-        <p>No leemos ni escribimos preferencias en el almacenamiento local antes de que aceptes en esta visita. El rechazo y la aceptación sólo se mantienen en memoria; una recarga o una nueva pestaña vuelven a solicitar autorización, sin consultar decisiones guardadas anteriormente. El tema puede cambiarse sin aceptar, pero sólo después de aceptar permitimos leer o guardar esa preferencia en el navegador.</p>
+        <p>Utilizamos un registro local necesario para recordar si aceptaste o rechazaste analítica, con la versión de las opciones, la fecha de tu decisión y su vencimiento a los {CONSENT_SETTINGS.validityDays} días. Este registro se consulta al regresar y no contiene datos de contacto ni del cotizador. Sólo volveremos a preguntar cuando venza, cambien las opciones o elimines ese registro. Si el navegador impide guardarlo, la decisión sólo dura durante la visita.</p>
+        <p>Esta preferencia de privacidad es la única excepción de almacenamiento antes de aceptar. El tema puede cambiarse sin aceptar, pero sólo con una aceptación vigente permitimos leer o guardar esa preferencia en el navegador. Rechazar analítica no limita las funciones del sitio.</p>
         <p>Las herramientas opcionales de analítica y rendimiento permanecen bloqueadas hasta que aceptes. Rechazarlas no impide cotizar ni contactar. Google Analytics puede utilizar cookies como las que comienzan con <code>_ga</code>; Vercel documenta estadísticas agregadas sin cookies de terceros. Los registros técnicos del alojamiento no dependen de esta preferencia.</p>
-        <p>Puedes cambiar tu decisión a continuación. Si revocas una aceptación, intentaremos eliminar las preferencias que guardamos y las cookies de Google Analytics accesibles desde este dominio; después recargaremos para retirar los scripts cargados. La revocación no borra retroactivamente los datos ya tratados; puedes solicitar su atención por correo. Los datos de versiones anteriores que pudieran existir en tu navegador no se leen sin aceptar y también puedes eliminarlos desde su configuración.</p>
+        <p>Puedes cambiar tu decisión a continuación. Si revocas una aceptación, guardaremos el rechazo, intentaremos eliminar el tema persistido y las cookies de Google Analytics accesibles desde este dominio, y recargaremos para retirar los scripts cargados. La revocación no borra retroactivamente los datos ya tratados; puedes solicitar su atención por correo. También puedes eliminar el registro de privacidad desde la configuración del navegador; en ese caso te preguntaremos de nuevo.</p>
         <PrivacyPreferencesButton />
       </section>
       <section>

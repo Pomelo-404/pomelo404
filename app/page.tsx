@@ -70,7 +70,7 @@ export default function Home() {
         <WhatWeDoCarousel />
         <div className="what-we-do-actions">
           <p>¿Tienes un sitio y no sabes si rehacerlo o arreglarlo? Mándanos el link y te decimos qué conviene.</p>
-          <div><a className="text-link" href="#cotizador">Cotizar un rediseño <span><ArrowIcon direction="down-right" /></span></a><WhatsAppButton href={REDESIGN_WHATSAPP_URL}>Escribir por WhatsApp</WhatsAppButton></div>
+          <div><a className="text-link" href="#cotizador">Cotizar un rediseño <span><ArrowIcon direction="down-right" /></span></a><WhatsAppButton href={REDESIGN_WHATSAPP_URL} source="services">Escribir por WhatsApp</WhatsAppButton></div>
         </div>
         <p className="service-privacy-link">Antes de compartir datos, consulta nuestro <Link href="/aviso-de-privacidad">aviso de privacidad</Link>.</p>
       </section>

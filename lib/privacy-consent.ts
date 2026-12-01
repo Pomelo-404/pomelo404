@@ -1,47 +1,128 @@
-/** Consentimiento sólo en memoria: no consultar almacenamiento antes de aceptar. */
-export const CONSENT_KEY = "pomelo-privacy-v1";
+import { CONSENT_OPTIONS_SIGNATURE, CONSENT_SETTINGS } from "@/data/privacy-options";
+
+/** Única excepción previa: recordar la decisión, nunca datos de contacto. */
+export const CONSENT_KEY = "pomelo-privacy";
 export const CONSENT_EVENT = "pomelo-privacy-change";
 export const PREFERENCES_EVENT = "pomelo-privacy-open";
-export type Consent = "unset" | "accepted" | "rejected";
-let memoryConsent: Consent = "unset";
+export type Consent = "pending" | "unset" | "accepted" | "rejected";
+type ConsentRecord = {
+  version: number;
+  options: string;
+  analytics: boolean;
+  decidedAt: number;
+  expiresAt: number;
+};
+const VALIDITY_MS = CONSENT_SETTINGS.validityDays * 24 * 60 * 60 * 1000;
+let memoryRecord: ConsentRecord | null = null;
+let memoryOnly = false;
+let reloadPending = false;
+
+function getRecord(): ConsentRecord | null {
+  let record: ConsentRecord | null = memoryRecord;
+  if (!memoryOnly) {
+    let raw: string | null;
+    try { raw = localStorage.getItem(CONSENT_KEY); }
+    catch { raw = null; memoryOnly = true; }
+    if (!memoryOnly) {
+      // Un registro corrupto debe pedir autorización, nunca recuperar un sí anterior.
+      try { record = raw ? JSON.parse(raw) : null; }
+      catch { return null; }
+    }
+  }
+  const now = Date.now();
+  if (!record || record.version !== CONSENT_SETTINGS.version ||
+      record.options !== CONSENT_OPTIONS_SIGNATURE || typeof record.analytics !== "boolean" ||
+      !Number.isFinite(record.decidedAt) || !Number.isFinite(record.expiresAt) ||
+      record.decidedAt > now || record.expiresAt <= now ||
+      record.expiresAt !== record.decidedAt + VALIDITY_MS) return null;
+  return record;
+}
 
 export function getConsent(): Consent {
   if (typeof window === "undefined") return "unset";
-  return memoryConsent;
+  const record = getRecord();
+  return record ? (record.analytics ? "accepted" : "rejected") : "unset";
 }
 
 export function subscribeConsent(callback: () => void) {
-  function onStorage(event: StorageEvent) {
-    if (getConsent() === "accepted" && (event.key === CONSENT_KEY || event.key === null)) {
-      // También retira scripts ya cargados si se revoca desde otra pestaña.
-      window.location.reload();
-    }
+  let previous = getConsent();
+  let expiryTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function scheduleExpiry() {
+    clearTimeout(expiryTimer);
+    const record = getRecord();
+    if (!record) return;
+    // Los temporizadores del navegador no admiten 180 días de una sola vez.
+    expiryTimer = setTimeout(refresh, Math.min(record.expiresAt - Date.now(), 2_147_483_647));
   }
-  window.addEventListener(CONSENT_EVENT, callback);
+  function refresh() {
+    const next = getConsent();
+    const mustStop = previous === "accepted" && next !== "accepted";
+    previous = next;
+    callback();
+    scheduleExpiry();
+    if (mustStop) stopAnalytics();
+  }
+  function onStorage(event: StorageEvent) {
+    if (event.key === CONSENT_KEY || event.key === null) refresh();
+  }
+  window.addEventListener(CONSENT_EVENT, refresh);
   window.addEventListener("storage", onStorage);
+  window.addEventListener("focus", refresh);
+  window.addEventListener("pageshow", refresh);
+  document.addEventListener("visibilitychange", refresh);
+  scheduleExpiry();
   return () => {
-    window.removeEventListener(CONSENT_EVENT, callback);
+    clearTimeout(expiryTimer);
+    window.removeEventListener(CONSENT_EVENT, refresh);
     window.removeEventListener("storage", onStorage);
+    window.removeEventListener("focus", refresh);
+    window.removeEventListener("pageshow", refresh);
+    document.removeEventListener("visibilitychange", refresh);
   };
 }
 
-export function getServerConsent(): Consent { return "unset"; }
+// Evita mostrar el banner fugazmente mientras se recupera la decisión al hidratar.
+export function getServerConsent(): Consent { return "pending"; }
 
 export function saveConsent(analytics: boolean) {
   const previouslyAccepted = getConsent() === "accepted";
   // Corte inmediato de Google mientras se retiran los scripts al revocar.
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
   if (gaId) (window as unknown as Record<string, unknown>)[`ga-disable-${gaId}`] = !analytics;
-  memoryConsent = analytics ? "accepted" : "rejected";
-  // No persistir aceptación ni rechazo: una recarga empieza sin autorización.
+  const decidedAt = Date.now();
+  memoryRecord = {
+    version: CONSENT_SETTINGS.version,
+    options: CONSENT_OPTIONS_SIGNATURE,
+    analytics,
+    decidedAt,
+    expiresAt: decidedAt + VALIDITY_MS,
+  };
+  try {
+    localStorage.setItem(CONSENT_KEY, JSON.stringify(memoryRecord));
+    memoryOnly = false;
+  }
+  catch {
+    memoryOnly = true;
+    // Evita recuperar una decisión anterior si no se pudo reemplazarla.
+    try { localStorage.removeItem(CONSENT_KEY); } catch { /* Sólo memoria. */ }
+  }
   window.dispatchEvent(new Event(CONSENT_EVENT));
 
-  if (!analytics && previouslyAccepted) {
-    // Limpieza permitida sólo tras una aceptación previa en esta visita.
+  if (!analytics && previouslyAccepted) stopAnalytics();
+}
+
+/** Revocación, vencimiento o cambio en otra pestaña: corta eventos y scripts. */
+function stopAnalytics() {
+    if (reloadPending) return;
+    reloadPending = true;
+    const gaId = CONSENT_SETTINGS.googleAnalyticsId;
+    if (gaId) (window as unknown as Record<string, unknown>)[`ga-disable-${gaId}`] = true;
     try {
       localStorage.removeItem("theme");
       localStorage.removeItem("pomelo-theme");
-      localStorage.removeItem(CONSENT_KEY);
+      // No borrar CONSENT_KEY: debe recordar también el rechazo tras recargar.
+      localStorage.removeItem("pomelo-privacy-v1");
     } catch { /* El navegador puede impedir eliminar preferencias antiguas. */ }
     // Un script descargado no desaparece al desmontar React: recargar lo retira.
     // Elimina cookies de GA accesibles a este origen, incluido el dominio padre.
@@ -55,5 +136,4 @@ export function saveConsent(analytics: boolean) {
       }
     }
     window.location.reload();
-  }
 }
