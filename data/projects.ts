@@ -39,8 +39,9 @@ export const projects: Project[] = [
     services: ["Catálogo digital", "Atención por WhatsApp"],
     tone: "blue",
     mark: "✦",
-    image: "/projects/vision-planet.png",
-    imageAlt: "Vista previa del catálogo de Vision Planet",
+    // Captura real del sitio: reemplaza este archivo para renovar la portada.
+    image: "/projects/vision-planet-capture.jpg",
+    imageAlt: "Captura del catálogo de Vision Planet con modelos de lentes y atención por WhatsApp",
   },
   {
     slug: "Charrería",

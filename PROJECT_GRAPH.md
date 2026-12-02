@@ -43,6 +43,7 @@ flowchart TD
   FORMA --> FORMA_ANALYTICS["Vercel Analytics · abrir / cerrar / visitar"]
   PROJECT_DATA --> VISION["Vision Planet · catálogo de lentes + atención WhatsApp"]
   VISION --> VISION_URL["https://vision-planet-pink.vercel.app/"]
+  VISION --> VISION_CAPTURE["public/projects/vision-planet-capture.jpg · captura real del catálogo · fondo de tarjeta"]
   VISION --> SHARED_MODAL["ProjectShowcase · modal e iframe por proyecto con href"]
   PROJECT_DATA --> PENDING_VISUALS["Charrería · visual editorial pendiente"]
 

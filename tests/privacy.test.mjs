@@ -322,6 +322,8 @@ test("Vision Planet está publicado y Forma Libre conserva su portada y detalle"
   const forma = projects.find((project) => project.slug === "forma-libre");
   assert.equal(vision.href, "https://vision-planet-pink.vercel.app/");
   assert.equal(vision.copy, "Catálogo de lentes con atención por WhatsApp.");
+  assert.equal(vision.image, "/projects/vision-planet-capture.jpg");
+  assert.equal(vision.mark, "✦");
   assert.equal(forma.cover, "/projects/forma-libre/cover.webp");
   assert.ok(forma.detail.includes("compra de archivos editables"));
   assert.equal(new Set(projects.map((project) => project.slug)).size, projects.length);

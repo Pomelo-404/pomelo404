@@ -520,6 +520,10 @@ input {
 @keyframes hero-satellite-spin { to { transform:rotate(360deg); } }
 .project-placeholder-image { z-index:0;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1); }
 .project-card.has-image:hover .project-placeholder-image { transform:scale(1.04); }
+/* Captura real de Vision Planet: conserva la cabecera y el inicio del catálogo
+   al recortar la imagen en tarjetas más estrechas, también en móvil. */
+.project-card.vision-planet .project-placeholder-image { object-position:left top; }
+.project-card.vision-planet .project-placeholder-tint { background:linear-gradient(180deg,rgba(24,40,72,.1),rgba(24,40,72,0) 35%,rgba(24,40,72,.12)); }
 .project-placeholder-tint { position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgba(24,40,72,.08),rgba(24,40,72,.4)); }
 .project-card.has-image .project-browser,.project-card.has-image .project-visual>strong,.project-card.has-image .project-pill { z-index:2; }
 .project-card.has-image .project-browser { color:#fffdf8;border-bottom-color:rgba(255,253,248,.72);text-shadow:0 1px 8px rgba(0,0,0,.28); }

@@ -102,7 +102,7 @@ function LiveProject({ featured, index }: { featured: Project; index: number }) 
 
   return (
       <article
-        className={`project-card ${featured.tone}${featured.image ? " has-image" : ""}${isExpanded ? " is-expanded" : ""}`}
+        className={`project-card ${featured.slug} ${featured.tone}${featured.image ? " has-image" : ""}${isExpanded ? " is-expanded" : ""}`}
       >
         <button
           ref={triggerRef}
@@ -127,9 +127,9 @@ function LiveProject({ featured, index }: { featured: Project; index: number }) 
               f
             </span></> : <>
               {featured.image && <><Image className="project-placeholder-image" src={featured.image} alt={featured.imageAlt ?? ""} fill sizes="(max-width: 900px) calc(100vw - 40px), calc(50vw - 48px)" /><span className="project-placeholder-tint" aria-hidden="true" /></>}
-              <strong aria-hidden="true">{featured.mark}</strong>
+              {featured.mark && <strong aria-hidden="true">{featured.mark}</strong>}
             </>}
-            <div className={featured.cover ? "project-browser project-browser-light" : "project-browser"}>
+            <div className={featured.cover || featured.image ? "project-browser project-browser-light" : "project-browser"}>
               <i />
               <i />
               <i />
