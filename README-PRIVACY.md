@@ -78,7 +78,7 @@ etiqueta y sólo acepta rutas públicas y parámetros conocidos.
 
 - `page_view`: portada y aviso de privacidad, sin query ni hash.
 - `whatsapp_click`: `source` con valores `quote`, `services` o `contact`.
-- `project_open`, `project_close`, `project_visit`: ID público `forma-libre`.
+- `project_open`, `project_close`, `project_visit`: IDs públicos `forma-libre` o `vision-planet`.
 
 Un clic en WhatsApp mide intención de contacto; no confirma que se haya enviado
 el mensaje, que exista una venta ni que deba registrarse `generate_lead`.
@@ -99,7 +99,8 @@ prellenado en su URL; abrirlo ya transmite contenido a ese servicio, aunque el
 usuario todavía no pulse Enviar. Los mensajes recibidos se conservan en WhatsApp
 y en correo cuando se usa ese canal. No se creó un CRM ni una base propia.
 
-El portafolio carga formalibre.mx al abrir su modal. Su contenido y tratamientos
+El portafolio carga formalibre.mx o vision-planet-pink.vercel.app al abrir el modal
+del proyecto correspondiente. Su contenido y tratamientos
 son del sitio remoto: siguen pendientes la revisión específica del iframe y
 las condiciones generales del servicio (paso 4 de la revisión original).
 

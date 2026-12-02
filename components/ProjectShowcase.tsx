@@ -38,10 +38,11 @@ function PlaceholderProject({
   );
 }
 
-/** Tarjeta de portafolio y vista expandida; el contenido editable vive en data/projects.ts. */
-export default function ProjectShowcase() {
-  const featured = projects.find((project) => project.featured)!;
-  const placeholders = projects.filter((project) => !project.featured);
+/** Cada proyecto publicado reutiliza el mismo modal sin cambiar su portada. */
+function LiveProject({ featured, index }: { featured: Project; index: number }) {
+  const previewId = `${featured.slug}-preview`;
+  const titleId = `${featured.slug}-dialog-title`;
+  const projectNumber = String(index + 1).padStart(2, "0");
   const [isExpanded, setIsExpanded] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -100,21 +101,21 @@ export default function ProjectShowcase() {
   }, [featured.name, isExpanded]);
 
   return (
-    <div className="project-grid">
       <article
-        className={`project-card ${featured.tone}${isExpanded ? " is-expanded" : ""}`}
+        className={`project-card ${featured.tone}${featured.image ? " has-image" : ""}${isExpanded ? " is-expanded" : ""}`}
       >
         <button
           ref={triggerRef}
           className="project-summary"
           type="button"
           aria-expanded={isExpanded}
-          aria-controls="forma-libre-preview"
+          aria-controls={previewId}
+          aria-label={`Explorar proyecto ${featured.name}`}
           onClick={openProject}
           disabled={isExpanded}
         >
           <div className="project-visual">
-            <Image
+            {featured.cover ? <><Image
               className="project-cover"
               src={featured.cover!}
               alt={featured.coverAlt!}
@@ -124,12 +125,15 @@ export default function ProjectShowcase() {
             />
             <span className="project-letter" aria-hidden="true">
               f
-            </span>
-            <div className="project-browser project-browser-light">
+            </span></> : <>
+              {featured.image && <><Image className="project-placeholder-image" src={featured.image} alt={featured.imageAlt ?? ""} fill sizes="(max-width: 900px) calc(100vw - 40px), calc(50vw - 48px)" /><span className="project-placeholder-tint" aria-hidden="true" /></>}
+              <strong aria-hidden="true">{featured.mark}</strong>
+            </>}
+            <div className={featured.cover ? "project-browser project-browser-light" : "project-browser"}>
               <i />
               <i />
               <i />
-              <span>pomelo404 / 01</span>
+              <span>pomelo404 / {projectNumber}</span>
             </div>
             <span className="project-pill">
               {isExpanded ? "Proyecto abierto" : <><span>Explorar proyecto</span><ArrowIcon direction="down-right" /></>}
@@ -147,11 +151,11 @@ export default function ProjectShowcase() {
         {isExpanded &&
           createPortal(
             <div
-              id="forma-libre-preview"
+              id={previewId}
               className="project-expanded-panel"
               role="dialog"
               aria-modal="true"
-              aria-labelledby="forma-libre-dialog-title"
+              aria-labelledby={titleId}
               style={{
                 position: "fixed",
                 inset: 0,
@@ -166,12 +170,9 @@ export default function ProjectShowcase() {
             >
               <div className="project-expanded-head">
                 <div className="project-expanded-copy">
-                  <p className="project-expanded-kicker">Proyecto 01 · 2026</p>
-                  <h2 id="forma-libre-dialog-title">Forma Libre</h2>
-                  <p>
-                    Biblioteca abierta de arquitectura con catálogo, comunidad,
-                    cuentas y compra de archivos editables.
-                  </p>
+                  <p className="project-expanded-kicker">Proyecto {projectNumber} · {featured.category}</p>
+                  <h2 id={titleId}>{featured.name}</h2>
+                  <p>{featured.detail ?? featured.copy}</p>
                 </div>
                 <ul aria-label="Servicios realizados">
                   {featured.services?.map((service) => (
@@ -198,7 +199,7 @@ export default function ProjectShowcase() {
                 <iframe
                   className="project-live-frame"
                   src={featured.href}
-                  title="Vista en vivo de Forma Libre"
+                  title={`Vista en vivo de ${featured.name}`}
                   loading="lazy"
                   referrerPolicy="strict-origin-when-cross-origin"
                   sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
@@ -208,14 +209,16 @@ export default function ProjectShowcase() {
             document.body,
           )}
       </article>
+  );
+}
 
-      {placeholders.map((project, index) => (
-        <PlaceholderProject
-          project={project}
-          index={index + 1}
-          key={project.slug}
-        />
-      ))}
+/** Publicar un proyecto sólo requiere agregar href a su registro. */
+export default function ProjectShowcase() {
+  return (
+    <div className="project-grid">
+      {projects.map((project, index) => project.href
+        ? <LiveProject featured={project} index={index} key={project.slug} />
+        : <PlaceholderProject project={project} index={index} key={project.slug} />)}
     </div>
   );
 }

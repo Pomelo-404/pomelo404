@@ -3,6 +3,7 @@ export type Project = {
   name: string;
   category: string;
   copy: string;
+  detail?: string;
   tone: "coral" | "blue" | "lime" | "forma";
   mark?: string;
   href?: string;
@@ -20,6 +21,7 @@ export const projects: Project[] = [
     name: "Forma Libre",
     category: "Plataforma digital · 2026",
     copy: "Biblioteca abierta de arquitectura para explorar, compartir y adquirir planos editables.",
+    detail: "Biblioteca abierta de arquitectura con catálogo, comunidad, cuentas y compra de archivos editables.",
     tone: "forma",
     href: "https://formalibre.mx",
     cover: "/projects/forma-libre/cover.webp",
@@ -32,7 +34,9 @@ export const projects: Project[] = [
     slug: "vision-planet",
     name: "Vision Planet",
     category: "Plataforma · 2026",
-    copy: "Catálogo digital de lentes.",
+    copy: "Catálogo de lentes con atención por WhatsApp.",
+    href: "https://vision-planet-pink.vercel.app/",
+    services: ["Catálogo digital", "Atención por WhatsApp"],
     tone: "blue",
     mark: "✦",
     image: "/projects/vision-planet.png",

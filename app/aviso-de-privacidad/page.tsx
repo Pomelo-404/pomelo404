@@ -45,7 +45,7 @@ export default function PrivacyPage() {
           <li><strong>Google Analytics 4:</strong> únicamente cuando esté configurado y hayas aceptado analítica, registra navegación para entender el uso del sitio. La integración no está destinada a publicidad personalizada. <a href="https://policies.google.com/technologies/partner-sites?hl=es" target="_blank" rel="noopener noreferrer">Cómo utiliza Google la información</a>.</li>
         </ul>
         <p>Estos servicios pueden procesar información fuera de México. Debe distinguirse el tratamiento por proveedores que actúan por cuenta de pomelo404 del que realizan bajo sus propias condiciones. No vendemos tu información. Cuando una transferencia requiera consentimiento y no aplique una excepción legal, lo solicitaremos antes de realizarla.</p>
-        <p>El portafolio puede abrir Forma Libre dentro de una vista embebida, sólo cuando solicitas explorar el proyecto. Al cargarla, ese sitio recibe solicitudes desde tu navegador y puede utilizar sus propias tecnologías. No es parte del cotizador de pomelo404; evita ingresar datos personales o comprar desde la vista de demostración sin revisar el aviso del sitio de destino.</p>
+        <p>El portafolio puede abrir Forma Libre y Vision Planet dentro de una vista embebida, sólo cuando solicitas explorar cada proyecto. Al cargarla, ese sitio recibe solicitudes desde tu navegador y puede utilizar sus propias tecnologías. No es parte del cotizador de pomelo404; evita ingresar datos personales o comprar desde la vista de demostración sin revisar el aviso del sitio de destino.</p>
       </section>
       <section>
         <h2>Almacenamiento local y analítica opcional</h2>

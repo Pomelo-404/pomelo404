@@ -315,3 +315,24 @@ test("GA4 mide intención de contacto con parámetros fijos, no URLs o mensajes"
   env.google.trackWhatsAppClick("contact");
   assert.equal(env.events.length, before);
 });
+
+test("Vision Planet está publicado y Forma Libre conserva su portada y detalle", () => {
+  const { projects } = loadModule("data/projects.ts");
+  const vision = projects.find((project) => project.slug === "vision-planet");
+  const forma = projects.find((project) => project.slug === "forma-libre");
+  assert.equal(vision.href, "https://vision-planet-pink.vercel.app/");
+  assert.equal(vision.copy, "Catálogo de lentes con atención por WhatsApp.");
+  assert.equal(forma.cover, "/projects/forma-libre/cover.webp");
+  assert.ok(forma.detail.includes("compra de archivos editables"));
+  assert.equal(new Set(projects.map((project) => project.slug)).size, projects.length);
+});
+
+test("GA4 distingue Vision Planet de Forma Libre sin aceptar IDs arbitrarios", () => {
+  const env = googleEnvironment();
+  env.consent.saveConsent(true);
+  env.google.trackGoogleProject("open", "vision-planet");
+  env.google.trackGoogleProject("open", "forma-libre");
+  env.google.trackGoogleProject("open", "un-dato-privado");
+  const opened = env.events.filter(([command, name]) => command === "event" && name === "project_open");
+  assert.deepEqual(opened.map(([, , data]) => data.project_id), ["vision-planet", "forma-libre"]);
+});

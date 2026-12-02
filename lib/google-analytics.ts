@@ -80,10 +80,11 @@ export function trackWhatsAppClick(source: WhatsAppSource) {
   });
 }
 
-export function trackGoogleProject(action: "open" | "close" | "visit") {
+export function trackGoogleProject(action: "open" | "close" | "visit", projectId: "forma-libre" | "vision-planet" = "forma-libre") {
+  if (!["forma-libre", "vision-planet"].includes(projectId)) return;
   if (!["open", "close", "visit"].includes(action) || !initializeGoogleAnalytics()) return;
   window.gtag?.("event", `project_${action}`, {
-    project_id: "forma-libre", send_to: CONSENT_SETTINGS.googleAnalyticsId,
+    project_id: projectId, send_to: CONSENT_SETTINGS.googleAnalyticsId,
     page_location: pageLocation(window.location.pathname),
   });
 }

@@ -8,8 +8,10 @@ export function track(name: string, data: { project: string }) {
   if (getConsent() !== "accepted") return;
   if (CONSENT_SETTINGS.vercelAnalytics) vercelTrack(name, data);
   // Sólo se exporta el ID público del proyecto, nunca un campo escrito por visitantes.
-  if (data.project !== "Forma Libre") return;
-  if (name === "Project opened") trackGoogleProject("open");
-  if (name === "Project closed") trackGoogleProject("close");
-  if (name === "Project external visit") trackGoogleProject("visit");
+  const projectId = data.project === "Forma Libre" ? "forma-libre"
+    : data.project === "Vision Planet" ? "vision-planet" : null;
+  if (!projectId) return;
+  if (name === "Project opened") trackGoogleProject("open", projectId);
+  if (name === "Project closed") trackGoogleProject("close", projectId);
+  if (name === "Project external visit") trackGoogleProject("visit", projectId);
 }
